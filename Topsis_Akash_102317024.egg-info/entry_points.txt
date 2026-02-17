@@ -1,0 +1,2 @@
+[console_scripts]
+topsis = Topsis_Akash_102317024.__main__:main

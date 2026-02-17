@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TOPSIS — Akash 102317024</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#060810;
+    --surface:#0d1117;
+    --surface2:#131924;
+    --border:#1e2d40;
+    --accent:#00e5ff;
+    --accent2:#7b61ff;
+    --accent3:#ff6b6b;
+    --text:#e8edf5;
+    --muted:#5a6a82;
+    --success:#00e5a0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Syne',sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ── Background grid ── */
+  body::before{
+    content:'';
+    position:fixed;inset:0;
+    background-image:
+      linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);
+    background-size:40px 40px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ── Header ── */
+  header{
+    position:relative;z-index:10;
+    padding:2.5rem 4rem;
+    display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--border);
+    backdrop-filter:blur(8px);
+  }
+  .logo{
+    display:flex;align-items:center;gap:.75rem;
+  }
+  .logo-icon{
+    width:36px;height:36px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.9rem;font-weight:800;color:#000;
+  }
+  .logo-text{font-size:1.25rem;font-weight:800;letter-spacing:.05em;}
+  .logo-text span{color:var(--accent);}
+  .header-meta{
+    font-family:'DM Mono',monospace;
+    font-size:.75rem;color:var(--muted);
+    text-align:right;line-height:1.6;
+  }
+
+  /* ── Hero ── */
+  .hero{
+    position:relative;z-index:5;
+    padding:5rem 4rem 3rem;
+    max-width:900px;
+  }
+  .hero-tag{
+    display:inline-block;
+    font-family:'DM Mono',monospace;
+    font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--accent);
+    border:1px solid rgba(0,229,255,.3);
+    padding:.3rem .8rem;border-radius:100px;
+    margin-bottom:1.5rem;
+    animation:fadeSlide .6s ease both;
+  }
+  .hero h1{
+    font-size:clamp(2.5rem,6vw,4.5rem);
+    font-weight:800;line-height:1.05;
+    animation:fadeSlide .7s .1s ease both;
+  }
+  .hero h1 .hl{
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .hero p{
+    margin-top:1.25rem;
+    font-size:1.05rem;color:var(--muted);line-height:1.7;
+    max-width:600px;
+    animation:fadeSlide .8s .2s ease both;
+  }
+
+  /* ── Main layout ── */
+  main{
+    position:relative;z-index:5;
+    padding:0 4rem 6rem;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:2rem;
+    max-width:1300px;
+  }
+  @media(max-width:900px){
+    main{grid-template-columns:1fr;padding:0 1.5rem 4rem;}
+    header{padding:1.5rem;}
+    .hero{padding:3rem 1.5rem 2rem;}
+  }
+
+  /* ── Cards ── */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:2rem;
+    animation:fadeSlide .8s .3s ease both;
+    position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:'';position:absolute;
+    top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2),transparent);
+  }
+  .card-title{
+    font-size:.7rem;font-weight:700;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--accent);
+    margin-bottom:1.5rem;
+  }
+
+  /* ── Form ── */
+  .form-group{margin-bottom:1.25rem;}
+  label{
+    display:block;
+    font-size:.75rem;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);
+    margin-bottom:.5rem;
+  }
+  input[type=text],input[type=file]{
+    width:100%;
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--text);
+    font-family:'DM Mono',monospace;
+    font-size:.85rem;
+    padding:.75rem 1rem;
+    outline:none;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  input[type=text]:focus,input[type=file]:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(0,229,255,.1);
+  }
+  .hint{
+    font-family:'DM Mono',monospace;
+    font-size:.68rem;color:var(--muted);
+    margin-top:.4rem;
+  }
+
+  /* File drop zone */
+  .drop-zone{
+    background:var(--surface2);
+    border:2px dashed var(--border);
+    border-radius:12px;
+    padding:2.5rem;
+    text-align:center;
+    cursor:pointer;
+    transition:all .2s;
+    position:relative;
+  }
+  .drop-zone:hover,.drop-zone.drag-over{
+    border-color:var(--accent);
+    background:rgba(0,229,255,.04);
+  }
+  .drop-zone input[type=file]{
+    position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;
+  }
+  .drop-icon{font-size:2rem;margin-bottom:.75rem;}
+  .drop-text{font-size:.9rem;color:var(--muted);}
+  .drop-text strong{color:var(--accent);}
+  .file-name{
+    margin-top:.75rem;font-family:'DM Mono',monospace;
+    font-size:.75rem;color:var(--success);display:none;
+  }
+
+  /* Buttons */
+  .btn{
+    display:inline-flex;align-items:center;gap:.5rem;
+    padding:.85rem 2rem;
+    border-radius:8px;
+    font-family:'Syne',sans-serif;
+    font-size:.9rem;font-weight:700;
+    cursor:pointer;
+    border:none;
+    transition:all .2s;
+    letter-spacing:.03em;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#000;width:100%;justify-content:center;
+    margin-top:.5rem;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,229,255,.25);}
+  .btn-primary:active{transform:translateY(0);}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .btn-download{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--muted);
+    font-size:.8rem;padding:.5rem 1.2rem;
+    margin-top:.75rem;
+  }
+  .btn-download:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* Spinner */
+  .spinner{
+    width:18px;height:18px;
+    border:2px solid rgba(0,0,0,.3);
+    border-top-color:#000;
+    border-radius:50%;
+    animation:spin .6s linear infinite;
+    display:none;
+  }
+  .loading .spinner{display:block;}
+  .loading .btn-text{display:none;}
+
+  /* ── Result ── */
+  .result-card{
+    grid-column:1/-1;
+    animation:fadeSlide .4s ease both;
+    display:none;
+  }
+  .result-card.show{display:block;}
+
+  /* Stat bar */
+  .stats-row{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:1rem;margin-bottom:2rem;
+  }
+  .stat{
+    background:var(--surface2);border:1px solid var(--border);
+    border-radius:10px;padding:1rem 1.25rem;
+  }
+  .stat-val{font-size:1.75rem;font-weight:800;color:var(--accent);}
+  .stat-lbl{font-size:.7rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:.25rem;}
+
+  /* Table */
+  .table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);}
+  table{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:.82rem;}
+  thead{background:var(--surface2);}
+  th{
+    padding:.85rem 1.1rem;text-align:left;
+    font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);font-family:'Syne',sans-serif;font-weight:700;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  td{
+    padding:.85rem 1.1rem;
+    border-bottom:1px solid rgba(30,45,64,.5);
+    transition:background .15s;
+  }
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(0,229,255,.03);}
+  .rank-1 td:last-child,.rank-1 td:nth-last-child(2){color:var(--success);}
+  .rank-badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border-radius:50%;
+    font-size:.75rem;font-weight:700;
+    background:var(--surface2);border:1px solid var(--border);
+  }
+  .rank-badge.gold{background:rgba(255,200,0,.15);border-color:rgba(255,200,0,.4);color:#ffc800;}
+  .rank-badge.silver{background:rgba(180,180,180,.1);border-color:rgba(180,180,180,.3);color:#aaa;}
+  .rank-badge.bronze{background:rgba(200,120,40,.1);border-color:rgba(200,120,40,.3);color:#c87828;}
+
+  .score-bar{
+    display:flex;align-items:center;gap:.6rem;
+  }
+  .score-track{
+    flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;
+    min-width:60px;
+  }
+  .score-fill{
+    height:100%;border-radius:3px;
+    background:linear-gradient(90deg,var(--accent2),var(--accent));
+    transition:width .8s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Error */
+  .error-box{
+    background:rgba(255,107,107,.08);
+    border:1px solid rgba(255,107,107,.3);
+    color:var(--accent3);
+    border-radius:8px;padding:1rem 1.25rem;
+    font-family:'DM Mono',monospace;font-size:.82rem;
+    margin-top:1rem;display:none;
+  }
+  .error-box.show{display:block;}
+
+  /* API docs panel */
+  .api-block{
+    background:var(--surface2);border-radius:10px;
+    padding:1.25rem 1.5rem;
+    font-family:'DM Mono',monospace;font-size:.78rem;
+    color:#8aaccc;
+    overflow-x:auto;
+    margin-bottom:1rem;
+    border:1px solid var(--border);
+    line-height:1.7;
+  }
+  .api-block .method{color:var(--accent);font-weight:500;}
+  .api-block .route{color:var(--text);}
+  .api-block .comment{color:var(--muted);}
+  .endpoint-tag{
+    display:inline-block;
+    font-family:'DM Mono',monospace;
+    font-size:.65rem;padding:.2rem .55rem;border-radius:4px;
+    font-weight:500;margin-right:.5rem;
+  }
+  .tag-post{background:rgba(0,229,255,.12);color:var(--accent);}
+  .method-divider{
+    border:none;border-top:1px solid var(--border);
+    margin:1.25rem 0;
+  }
+
+  @keyframes fadeSlide{
+    from{opacity:0;transform:translateY(16px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">T</div>
+    <span class="logo-text">TOP<span>SIS</span></span>
+  </div>
+  <div class="header-meta">
+    Akash · 102317024<br>
+    UCS654 — Predictive Analytics
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">Multi-Criteria Decision Analysis</div>
+  <h1>TOPSIS<br><span class="hl">Web Service</span></h1>
+  <p>Upload a CSV, define weights & impacts, and instantly rank your alternatives using the Technique for Order Preference by Similarity to Ideal Solution.</p>
+</section>
+
+<main>
+
+  <!-- ── Form card ── -->
+  <div class="card">
+    <div class="card-title">▸ Upload &amp; Configure</div>
+
+    <div class="form-group">
+      <label>Input CSV File</label>
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon">📂</div>
+        <div class="drop-text"><strong>Click to upload</strong> or drag &amp; drop</div>
+        <div class="drop-text" style="margin-top:.3rem;font-size:.78rem;">CSV format required</div>
+        <div class="file-name" id="fileName"></div>
+        <input type="file" id="csvFile" accept=".csv"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Weights</label>
+      <input type="text" id="weights" placeholder="e.g. 1,1,2,1,2" value="1,1,2,2,1"/>
+      <div class="hint">Comma-separated numeric weights for each criterion column.</div>
+    </div>
+
+    <div class="form-group">
+      <label>Impacts</label>
+      <input type="text" id="impacts" placeholder="e.g. +,+,-,+,-" value="+,+,-,+,-"/>
+      <div class="hint">Use <code style="color:var(--accent)">+</code> (benefit) or <code style="color:var(--accent3)">-</code> (cost) for each criterion.</div>
+    </div>
+
+    <button class="btn btn-primary" id="runBtn" onclick="runTopsis()">
+      <span class="spinner" id="spinner"></span>
+      <span class="btn-text" id="btnText">▶ Run TOPSIS</span>
+    </button>
+
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <!-- ── API docs card ── -->
+  <div class="card" style="animation-delay:.4s">
+    <div class="card-title">▸ REST API Endpoints</div>
+
+    <span class="endpoint-tag tag-post">POST</span><code style="font-family:'DM Mono',monospace;font-size:.82rem;">/api/topsis</code>
+    <div class="api-block" style="margin-top:.75rem;">
+      <span class="comment"># multipart/form-data</span><br>
+      <span class="method">file</span>     → CSV file upload<br>
+      <span class="method">weights</span>  → "1,1,2,1"<br>
+      <span class="method">impacts</span>  → "+,+,-,+"<br><br>
+      <span class="comment"># Returns JSON with ranked results</span>
+    </div>
+
+    <hr class="method-divider"/>
+
+    <span class="endpoint-tag tag-post">POST</span><code style="font-family:'DM Mono',monospace;font-size:.82rem;">/api/topsis/download</code>
+    <div class="api-block" style="margin-top:.75rem;">
+      <span class="comment"># Same as above, returns CSV file</span>
+    </div>
+
+    <hr class="method-divider"/>
+
+    <span class="endpoint-tag tag-post">POST</span><code style="font-family:'DM Mono',monospace;font-size:.82rem;">/api/topsis/json</code>
+    <div class="api-block" style="margin-top:.75rem;">
+      <span class="comment"># application/json body</span><br>
+      {<br>
+      &nbsp;&nbsp;<span class="method">"data"</span>: [{...}, ...]<span class="comment"> ← array of objects</span><br>
+      &nbsp;&nbsp;<span class="method">"weights"</span>: <span class="route">"1,1,2,1"</span>,<br>
+      &nbsp;&nbsp;<span class="method">"impacts"</span>: <span class="route">"+,+,-,+"</span><br>
+      }
+    </div>
+
+    <hr class="method-divider"/>
+
+    <div style="font-size:.75rem;color:var(--muted);line-height:1.6;">
+      <strong style="color:var(--text)">CSV Format:</strong> First column = alternative names. 
+      All remaining columns must be numeric criteria values.
+    </div>
+  </div>
+
+  <!-- ── Results card ── -->
+  <div class="card result-card" id="resultCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:gap">
+      <div class="card-title" style="margin-bottom:0;">▸ Results</div>
+      <button class="btn btn-download" id="downloadBtn" onclick="downloadCSV()">⬇ Download CSV</button>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+    <div class="table-wrap">
+      <table id="resultTable">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+let lastFile = null;
+
+// Drag & drop
+const dz = document.getElementById('dropZone');
+const fi = document.getElementById('csvFile');
+const fn = document.getElementById('fileName');
+
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) { lastFile = file; showFileName(file.name); }
+});
+fi.addEventListener('change', () => {
+  if (fi.files[0]) { lastFile = fi.files[0]; showFileName(fi.files[0].name); }
+});
+function showFileName(name) {
+  fn.style.display = 'block';
+  fn.textContent = '✓ ' + name;
+}
+
+async function runTopsis() {
+  const weights = document.getElementById('weights').value.trim();
+  const impacts = document.getElementById('impacts').value.trim();
+  const errBox  = document.getElementById('errorBox');
+  const btn     = document.getElementById('runBtn');
+
+  errBox.classList.remove('show');
+
+  if (!lastFile) { showError('Please upload a CSV file.'); return; }
+  if (!weights)  { showError('Please enter weights.'); return; }
+  if (!impacts)  { showError('Please enter impacts.'); return; }
+
+  // Loading state
+  btn.disabled = true;
+  btn.classList.add('loading');
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('btnText').style.display = 'none';
+
+  try {
+    const fd = new FormData();
+    fd.append('file', lastFile);
+    fd.append('weights', weights);
+    fd.append('impacts', impacts);
+
+    const res  = await fetch('/api/topsis', { method: 'POST', body: fd });
+    const json = await res.json();
+
+    if (!res.ok || json.error) { showError(json.error || 'Unknown error'); return; }
+
+    renderResults(json.columns, json.data);
+  } catch (e) {
+    showError('Network error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('btnText').style.display = 'inline';
+  }
+}
+
+function renderResults(columns, data) {
+  // Stats
+  const statsRow = document.getElementById('statsRow');
+  const best = data.reduce((a,b) => (a['Rank'] < b['Rank'] ? a : b));
+  const maxScore = Math.max(...data.map(r => r['Topsis Score']));
+  const minScore = Math.min(...data.map(r => r['Topsis Score']));
+  statsRow.innerHTML = `
+    <div class="stat"><div class="stat-val">${data.length}</div><div class="stat-lbl">Alternatives</div></div>
+    <div class="stat"><div class="stat-val">${columns.length - 3}</div><div class="stat-lbl">Criteria</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--success)">${best[columns[0]]}</div><div class="stat-lbl">Best Alternative</div></div>
+    <div class="stat"><div class="stat-val">${maxScore.toFixed(4)}</div><div class="stat-lbl">Max Score</div></div>
+  `;
+
+  // Table header
+  const thead = document.getElementById('tableHead');
+  thead.innerHTML = '<tr>' + columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
+
+  // Table body
+  const tbody = document.getElementById('tableBody');
+  // Sort by rank
+  const sorted = [...data].sort((a,b) => a['Rank'] - b['Rank']);
+  tbody.innerHTML = sorted.map(row => {
+    const rank = row['Rank'];
+    const badge = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
+    const score = row['Topsis Score'];
+    const pct   = (score * 100).toFixed(1);
+
+    const cells = columns.map(col => {
+      if (col === 'Rank') {
+        return `<td><span class="rank-badge ${badge}">${rank}</span></td>`;
+      }
+      if (col === 'Topsis Score') {
+        return `<td>
+          <div class="score-bar">
+            <span style="min-width:45px">${score}</span>
+            <div class="score-track"><div class="score-fill" style="width:${pct}%"></div></div>
+          </div>
+        </td>`;
+      }
+      return `<td>${row[col]}</td>`;
+    }).join('');
+
+    return `<tr class="${rank===1?'rank-1':''}">${cells}</tr>`;
+  }).join('');
+
+  const card = document.getElementById('resultCard');
+  card.classList.add('show');
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function downloadCSV() {
+  if (!lastFile) return;
+  const weights = document.getElementById('weights').value.trim();
+  const impacts = document.getElementById('impacts').value.trim();
+  const fd = new FormData();
+  fd.append('file', lastFile);
+  fd.append('weights', weights);
+  fd.append('impacts', impacts);
+
+  const res  = await fetch('/api/topsis/download', { method: 'POST', body: fd });
+  const blob = await res.blob();
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'topsis_result.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function showError(msg) {
+  const box = document.getElementById('errorBox');
+  box.textContent = '⚠ ' + msg;
+  box.classList.add('show');
+}
+</script>
+</body>
+</html>
